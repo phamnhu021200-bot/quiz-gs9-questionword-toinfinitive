@@ -395,15 +395,13 @@ function submitQuiz(autoSubmit){
       mode: "no-cors",
       headers: {"Content-Type": "text/plain"},
       body: JSON.stringify({
-        hoTen: studentName,
+        hocSinh: studentName,
         unit: "Grammar",
-        baiHoc: "Question Word + To-infinitive",
-        diemTracNghiem: totalCorrect,
-        tongSoCau: allQuestions.length,
-        diemTuLuan: "",
-        datYeuCau: passed ? "Đạt" : "Chưa đạt",
-        lanLam: 1,
-        thoiGianNop: new Date().toISOString()
+        bai: "Question Word + To-infinitive (40 câu)",
+        diemTN: totalCorrect,
+        diemTL: 0,
+        datYeuCau: passed,
+        lanLamLai: 1
       })
     });
   } catch(e){
