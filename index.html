@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test: Question Word + To-infinitive</title>
+<style>
+  :root{
+    --primary:#2b6cb0;
+    --primary-dark:#1a4971;
+    --bg:#f4f7fb;
+    --card:#ffffff;
+    --border:#dfe6ee;
+    --correct:#2f855a;
+    --wrong:#c53030;
+    --text:#1a202c;
+    --muted:#6b7785;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Segoe UI', Roboto, Arial, sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    padding:20px;
+  }
+  .container{max-width:800px;margin:0 auto;}
+  header{
+    background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+    color:#fff;
+    padding:24px 28px;
+    border-radius:14px;
+    margin-bottom:20px;
+    box-shadow:0 4px 14px rgba(43,108,176,0.25);
+  }
+  header h1{margin:0 0 6px;font-size:22px;}
+  header p{margin:0;opacity:0.9;font-size:14px;}
+  .top-bar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:14px 20px;
+    margin-bottom:20px;
+    position:sticky;
+    top:10px;
+    z-index:50;
+    box-shadow:0 2px 8px rgba(0,0,0,0.05);
+  }
+  #timer{
+    font-size:20px;
+    font-weight:700;
+    color:var(--primary-dark);
+    font-variant-numeric:tabular-nums;
+  }
+  #timer.warning{color:#dd6b20;}
+  #timer.danger{color:var(--wrong);}
+  .progress-text{font-size:14px;color:var(--muted);}
+  .section-title{
+    font-size:18px;
+    font-weight:700;
+    color:var(--primary-dark);
+    margin:28px 0 6px;
+    padding-bottom:8px;
+    border-bottom:3px solid var(--primary);
+  }
+  .section-desc{font-size:14px;color:var(--muted);margin-bottom:16px;}
+  .theory-box{
+    background:#eaf2fb;
+    border-left:4px solid var(--primary);
+    padding:16px 20px;
+    border-radius:8px;
+    margin-bottom:20px;
+    font-size:14px;
+    line-height:1.7;
+  }
+  .theory-box b{color:var(--primary-dark);}
+  .q-card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:18px 20px;
+    margin-bottom:14px;
+  }
+  .q-number{
+    display:inline-block;
+    background:var(--primary);
+    color:#fff;
+    font-size:12px;
+    font-weight:700;
+    padding:3px 10px;
+    border-radius:20px;
+    margin-bottom:10px;
+  }
+  .q-text{font-size:15.5px;margin-bottom:12px;line-height:1.6;}
+  .q-text .blank{
+    display:inline-block;
+    min-width:70px;
+    border-bottom:2px dashed var(--muted);
+    text-align:center;
+  }
+  .options{display:flex;flex-direction:column;gap:8px;}
+  .option{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:10px 14px;
+    border:1.5px solid var(--border);
+    border-radius:8px;
+    cursor:pointer;
+    transition:all .15s;
+    font-size:14.5px;
+  }
+  .option:hover{border-color:var(--primary);background:#f7fafd;}
+  .option.selected{border-color:var(--primary);background:#eaf2fb;font-weight:600;}
+  .option input{accent-color:var(--primary);width:16px;height:16px;flex-shrink:0;}
+  .submit-bar{
+    position:sticky;
+    bottom:14px;
+    text-align:center;
+    margin-top:26px;
+  }
+  #submitBtn{
+    background:var(--primary);
+    color:#fff;
+    border:none;
+    padding:14px 42px;
+    font-size:16px;
+    font-weight:700;
+    border-radius:30px;
+    cursor:pointer;
+    box-shadow:0 6px 18px rgba(43,108,176,0.35);
+    transition:transform .15s, background .15s;
+  }
+  #submitBtn:hover{background:var(--primary-dark);transform:translateY(-1px);}
+  #submitBtn:disabled{background:#a0aec0;cursor:not-allowed;box-shadow:none;}
+  .result-screen{
+    background:var(--card);
+    border-radius:14px;
+    padding:36px 28px;
+    text-align:center;
+    box-shadow:0 4px 20px rgba(0,0,0,0.08);
+  }
+  .result-screen h2{color:var(--primary-dark);margin-top:0;}
+  .result-icon{font-size:48px;margin-bottom:10px;}
+  .result-stat{
+    font-size:15px;
+    color:var(--muted);
+    margin:6px 0;
+  }
+  .result-stat b{color:var(--text);}
+  .hidden{display:none !important;}
+  .unanswered-flag{
+    font-size:12px;
+    color:var(--wrong);
+    margin-top:6px;
+    display:none;
+  }
+  @media(max-width:600px){
+    body{padding:12px;}
+    header{padding:18px 16px;}
+    .top-bar{flex-direction:column;gap:8px;align-items:flex-start;}
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <h1>📘 Test: Question Word + To-infinitive</h1>
+    <p>40 câu · Phần 1: Lý thuyết (20 câu) · Phần 2: Trắc nghiệm ứng dụng (20 câu) · Thời gian: 20 phút</p>
+  </header>
+
+  <div id="nameGate" class="result-screen">
+    <h2 style="margin-top:0;">👋 Nhập tên trước khi bắt đầu</h2>
+    <p style="color:var(--muted);font-size:14px;">Kết quả sẽ được gửi về cho giáo viên để theo dõi.</p>
+    <input id="studentName" type="text" placeholder="Nhập họ và tên của em"
+      style="width:100%;max-width:320px;padding:12px 16px;border:1.5px solid var(--border);border-radius:8px;font-size:15px;margin:14px 0;">
+    <br>
+    <button id="startBtn" style="background:var(--primary);color:#fff;border:none;padding:12px 34px;font-size:15px;font-weight:700;border-radius:30px;cursor:pointer;">Bắt đầu làm bài</button>
+  </div>
+
+  <div id="mainQuiz" class="hidden">
+    <div class="top-bar">
+      <div id="timer">20:00</div>
+      <div class="progress-text" id="progressText">Đã trả lời: 0 / 40</div>
+    </div>
+
+    <div id="quizArea"></div>
+
+    <div class="submit-bar">
+      <button id="submitBtn">Nộp bài</button>
+    </div>
+  </div>
+
+  <div id="resultArea" class="result-screen hidden"></div>
+
+</div>
+
+<script>
+/* ============ DATA ============
+   Part 1: THEORY — recognizing/choosing the correct question word
+   Part 2: MCQ — applying structure in fuller context
+   Each question: { text (with ___ for blank), options: [4], answerIndex }
+=================================== */
+
+const part1 = [
+  {text:"I don't know ___ to do next.", options:["what","how","which","whose"], a:0},
+  {text:"She asked me ___ to get to the airport.", options:["what","how","who","when"], a:1},
+  {text:"Can you tell me ___ to turn — left or right?", options:["what","which","how","when"], a:1},
+  {text:"He couldn't decide ___ to invite to the wedding.", options:["who","how","what","which"], a:0},
+  {text:"I wonder ___ to start this project.", options:["who","what","when","whose"], a:2},
+  {text:"Do you know ___ to buy the concert tickets?", options:["where","who","how","what"], a:0},
+  {text:"I'm not sure ___ to trust in this situation.", options:["what","who","how","when"], a:1},
+  {text:"She couldn't decide ___ dress to wear.", options:["what","which","who","how"], a:1},
+  {text:"He asked the teacher ___ to solve the equation.", options:["how","who","what","where"], a:0},
+  {text:"I need advice on ___ to say at the interview.", options:["how","what","when","who"], a:1},
+  {text:"They haven't decided ___ to go on holiday.", options:["what","who","where","how"], a:2},
+  {text:"I don't know ___ to call for help.", options:["who","what","how","which"], a:0},
+  {text:"We still need to decide ___ to hold the meeting.", options:["who","when","what","which"], a:1},
+  {text:"She didn't tell me ___ to bring to the party.", options:["what","who","how","when"], a:0},
+  {text:"He can't decide ___ car to buy.", options:["what","which","who","when"], a:1},
+  {text:"I don't remember ___ to switch off this machine.", options:["who","how","what","which"], a:1},
+  {text:"Please tell me ___ to react in that case.", options:["how","who","what","which"], a:0},
+  {text:"I'm still thinking about ___ to tell about the plan.", options:["how","when","who","what"], a:2},
+  {text:"She isn't sure ___ to believe.", options:["what","who","how","when"], a:1},
+  {text:"We need to figure out ___ to fix the printer.", options:["how","who","what","which"], a:0},
+];
+
+const part2 = [
+  {text:"I have no idea ___ this application form.", options:["how to fill in","how filling in","how fill in","to how fill in"], a:0},
+  {text:"The manual explains ___ the new machine.", options:["how operate","how to operate","how operating","to operate how"], a:1},
+  {text:"She asked her boss ___ the report by Friday.", options:["whether to finish","whether finishing","if to finish","whether finish"], a:0},
+  {text:"Nobody told him ___ in this office.", options:["where sit","where to sit","where sitting","to where sit"], a:1},
+  {text:"I can't decide ___ this evening — pasta or rice.", options:["what cook","what to cook","what cooking","to what cook"], a:1},
+  {text:"He is wondering ___ his boss about the mistake.", options:["whether tell","whether to tell","if telling","to tell whether"], a:1},
+  {text:"The children were taught ___ the road safely.", options:["how cross","how to cross","how crossing","to how cross"], a:1},
+  {text:"I still don't know ___ for this position.", options:["who to hire","who hire","who hiring","to who hire"], a:0},
+  {text:"Could you show me ___ this new software?", options:["how using","how to use","how use","to how use"], a:1},
+  {text:"We were not sure ___ the invitation.", options:["whether accept","whether to accept","if accepting","to whether accept"], a:1},
+  {text:"I forgot ___ the lights before leaving.", options:["how turn off","how to turn off","how turning off","to turn off how"], a:1},
+  {text:"The instructor explained ___ the fire extinguisher.", options:["when to use","when using","when use","to when use"], a:0},
+  {text:"She hasn't decided ___ to the party yet.", options:["what wear","what to wear","what wearing","to what wear"], a:1},
+  {text:"He didn't know ___ first — the manager or the client.", options:["who to call","who calling","who call","to who call"], a:0},
+  {text:"I need someone to tell me ___ this problem.", options:["how to solve","how solving","how solve","to how solve"], a:0},
+  {text:"They are discussing ___ the next meeting.", options:["when hold","when to hold","when holding","to when hold"], a:1},
+  {text:"I really don't know ___ in this case.", options:["what say","what to say","what saying","to what say"], a:1},
+  {text:"The guide showed us ___ the temple.", options:["where to find","where finding","where find","to where find"], a:0},
+  {text:"She asked ___ the form or not.", options:["whether sign","whether to sign","if signing","to whether sign"], a:1},
+  {text:"I'm not sure ___ about this issue.", options:["who to ask","who ask","who asking","to who ask"], a:0},
+];
+
+const allQuestions = [...part1.map(q=>({...q,part:1})), ...part2.map(q=>({...q,part:2}))];
+const userAnswers = new Array(allQuestions.length).fill(null);
+
+const quizArea = document.getElementById('quizArea');
+const progressText = document.getElementById('progressText');
+
+/* ====== BÁO CÁO KẾT QUẢ (Google Sheet + Email) ====== */
+const WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzuQQVoH4IaO_no-dkWBh57OXrz0mv0eVZePn0XPBqbnYR-QkvUg8-KdPMeWu5O71vv/exec";
+let studentName = "";
+
+const nameGate = document.getElementById('nameGate');
+const mainQuiz = document.getElementById('mainQuiz');
+const startBtn = document.getElementById('startBtn');
+const studentNameInput = document.getElementById('studentName');
+
+startBtn.addEventListener('click', () => {
+  const name = studentNameInput.value.trim();
+  if (!name){
+    alert('Vui lòng nhập tên trước khi bắt đầu.');
+    return;
+  }
+  studentName = name;
+  nameGate.classList.add('hidden');
+  mainQuiz.classList.remove('hidden');
+  buildQuiz();
+  startTimer();
+});
+
+function buildQuiz(){
+  let html = '';
+
+  html += `<div class="section-title">📖 Phần 1: Lý thuyết (Câu 1 - 20)</div>`;
+  html += `<div class="theory-box">
+    <b>Cấu trúc:</b> Question word (what / how / where / when / who / which / whether) + <b>to + động từ nguyên mẫu</b>.<br>
+    Dùng khi diễn tả sự phân vân, chưa biết chắc, hoặc lời khuyên/chỉ dẫn.<br>
+    Ví dụ: <i>I don't know what to do.</i> / <i>She asked me how to get there.</i>
+  </div>`;
+  html += `<div class="section-desc">Chọn từ để hoàn thành đúng câu.</div>`;
+
+  allQuestions.forEach((q, idx) => {
+    if (idx === 20) {
+      html += `<div class="section-title">✏️ Phần 2: Trắc nghiệm ứng dụng (Câu 21 - 40)</div>`;
+      html += `<div class="section-desc">Chọn đáp án đúng để hoàn thành câu trong ngữ cảnh cụ thể.</div>`;
+    }
+    html += renderQuestion(q, idx);
+  });
+
+  quizArea.innerHTML = html;
+
+  document.querySelectorAll('.option').forEach(opt => {
+    opt.addEventListener('click', () => {
+      const qIdx = parseInt(opt.dataset.qidx);
+      const oIdx = parseInt(opt.dataset.oidx);
+      userAnswers[qIdx] = oIdx;
+      document.querySelectorAll(`.option[data-qidx="${qIdx}"]`).forEach(o => o.classList.remove('selected'));
+      opt.classList.add('selected');
+      updateProgress();
+    });
+  });
+}
+
+function renderQuestion(q, idx){
+  const qNum = idx + 1;
+  const sentence = q.text.replace('___', '<span class="blank"></span>');
+  let optsHtml = '';
+  q.options.forEach((opt, oIdx) => {
+    optsHtml += `
+      <label class="option" data-qidx="${idx}" data-oidx="${oIdx}">
+        <input type="radio" name="q${idx}" value="${oIdx}">
+        <span>${String.fromCharCode(65+oIdx)}. ${opt}</span>
+      </label>`;
+  });
+  return `
+    <div class="q-card">
+      <span class="q-number">Câu ${qNum}</span>
+      <div class="q-text">${sentence}</div>
+      <div class="options">${optsHtml}</div>
+    </div>`;
+}
+
+function updateProgress(){
+  const answered = userAnswers.filter(a => a !== null).length;
+  progressText.textContent = `Đã trả lời: ${answered} / ${allQuestions.length}`;
+}
+
+/* ============ TIMER ============ */
+let timeLeft = 20 * 60; // 20 minutes in seconds
+const timerEl = document.getElementById('timer');
+let timerInterval;
+
+function startTimer(){
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    const m = Math.floor(timeLeft / 60);
+    const s = timeLeft % 60;
+    timerEl.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+
+    if (timeLeft <= 120 && timeLeft > 30) timerEl.classList.add('warning');
+    if (timeLeft <= 30) { timerEl.classList.remove('warning'); timerEl.classList.add('danger'); }
+
+    if (timeLeft <= 0){
+      clearInterval(timerInterval);
+      submitQuiz(true);
+    }
+  }, 1000);
+}
+
+/* ============ SUBMIT ============ */
+const submitBtn = document.getElementById('submitBtn');
+const resultArea = document.getElementById('resultArea');
+
+submitBtn.addEventListener('click', () => {
+  const answered = userAnswers.filter(a => a !== null).length;
+  if (answered < allQuestions.length){
+    const missing = allQuestions.length - answered;
+    if (!confirm(`Bạn còn ${missing} câu chưa trả lời. Bạn có chắc muốn nộp bài không?`)) return;
+  }
+  submitQuiz(false);
+});
+
+function submitQuiz(autoSubmit){
+  clearInterval(timerInterval);
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'Đã nộp bài';
+
+  let correctPart1 = 0, correctPart2 = 0;
+  allQuestions.forEach((q, idx) => {
+    if (userAnswers[idx] === q.a){
+      if (q.part === 1) correctPart1++;
+      else correctPart2++;
+    }
+  });
+  const totalCorrect = correctPart1 + correctPart2;
+  const answeredCount = userAnswers.filter(a => a !== null).length;
+  const passed = totalCorrect >= 32; // đạt yêu cầu nếu đúng từ 32/40 câu trở lên
+
+  // Gửi kết quả về Google Sheet + email cho giáo viên
+  try {
+    fetch(WEBAPP_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: {"Content-Type": "text/plain"},
+      body: JSON.stringify({
+        hoTen: studentName,
+        unit: "Grammar",
+        baiHoc: "Question Word + To-infinitive",
+        diemTracNghiem: totalCorrect,
+        tongSoCau: allQuestions.length,
+        diemTuLuan: "",
+        datYeuCau: passed ? "Đạt" : "Chưa đạt",
+        lanLam: 1,
+        thoiGianNop: new Date().toISOString()
+      })
+    });
+  } catch(e){
+    console.error("Gửi kết quả thất bại:", e);
+  }
+
+  quizArea.classList.add('hidden');
+  document.querySelector('.submit-bar').classList.add('hidden');
+  resultArea.classList.remove('hidden');
+
+  resultArea.innerHTML = `
+    <div class="result-icon">✅</div>
+    <h2>Đã nộp bài thành công!</h2>
+    ${autoSubmit ? '<p class="result-stat" style="color:var(--wrong)">⏰ Hết giờ — bài đã được tự động nộp.</p>' : ''}
+    <p class="result-stat">Số câu đã làm: <b>${answeredCount} / ${allQuestions.length}</b></p>
+    <p class="result-stat">Số câu đúng: <b>${totalCorrect} / ${allQuestions.length}</b></p>
+    <p class="result-stat" style="font-size:13px;color:var(--muted);margin-top:14px;">
+      (Đáp án chi tiết không được hiển thị. Vui lòng chờ giáo viên nhận xét.)
+    </p>
+  `;
+
+  window.scrollTo({top: 0, behavior:'smooth'});
+}
+
+/* ============ INIT ============ */
+/* Quiz chỉ bắt đầu sau khi học sinh nhập tên và bấm "Bắt đầu làm bài" (xem startBtn listener ở trên) */
+</script>
+
+</body>
+</html>
